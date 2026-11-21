@@ -170,6 +170,10 @@ export class UserProfileComponent implements OnInit {
                     this.showError('user.profile.deleteAccount.unavailable');
                     return;
                 }
+                if (error?.status === 502 && error?.error?.error === 'account_deletion_incomplete') {
+                    this.showError('user.profile.deleteAccount.incomplete');
+                    return;
+                }
                 this.showError('user.profile.deleteAccount.failed');
             }
         });

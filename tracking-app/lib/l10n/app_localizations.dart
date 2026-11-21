@@ -842,6 +842,12 @@ abstract class AppLocalizations {
   /// **'Account deletion is not available on this server.'**
   String get deleteAccountUnavailable;
 
+  /// No description provided for @deleteAccountIncomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data was deleted, but the sign-in account could not be removed. Please contact support.'**
+  String get deleteAccountIncomplete;
+
   /// Generic error shown when account deletion fails
   ///
   /// In en, this message translates to:

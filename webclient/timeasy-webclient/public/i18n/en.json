@@ -143,6 +143,7 @@
                 "reauthRequired": "Please sign in again to delete your account.",
                 "reauthFailed": "The fresh sign-in could not be started. Please try again.",
                 "unavailable": "Account deletion is not available on this server.",
+                "incomplete": "Your data was deleted, but the sign-in account could not be removed. Please contact support.",
                 "failed": "The account could not be deleted. Please try again later."
             }
         },

@@ -17,6 +17,12 @@ class AccountDeletionUnavailableException implements Exception {
   const AccountDeletionUnavailableException();
 }
 
+/// The application data was deleted, but the Keycloak identity could not be
+/// removed. The user should contact support; retrying is safe.
+class AccountDeletionIncompleteException implements Exception {
+  const AccountDeletionIncompleteException();
+}
+
 class AccountDeletionException implements Exception {
   final String message;
 
@@ -63,6 +69,10 @@ class AccountService {
     }
     if (response.statusCode == 503) {
       throw const AccountDeletionUnavailableException();
+    }
+    if (response.statusCode == 502 &&
+        _errorCode(response.body) == 'account_deletion_incomplete') {
+      throw const AccountDeletionIncompleteException();
     }
     throw AccountDeletionException(
         'Failed to delete account (status ${response.statusCode})');

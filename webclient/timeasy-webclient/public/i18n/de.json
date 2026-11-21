@@ -143,6 +143,7 @@
                 "reauthRequired": "Bitte melde dich erneut an, um dein Konto zu löschen.",
                 "reauthFailed": "Die erneute Anmeldung konnte nicht gestartet werden. Bitte versuche es erneut.",
                 "unavailable": "Das Löschen des Kontos ist auf diesem Server nicht verfügbar.",
+                "incomplete": "Deine Daten wurden gelöscht, aber das Anmeldekonto konnte nicht entfernt werden. Bitte wende dich an den Support.",
                 "failed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es später erneut."
             }
         },

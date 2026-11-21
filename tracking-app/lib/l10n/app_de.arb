@@ -123,6 +123,7 @@
     "deleteAccountReauthCancelled": "Die erneute Anmeldung wurde abgebrochen. Das Konto wurde nicht gelöscht.",
     "deleteAccountReauthRequired": "Bitte melde dich erneut an, um dein Konto zu löschen.",
     "deleteAccountUnavailable": "Das Löschen des Kontos ist auf diesem Server nicht verfügbar.",
+    "deleteAccountIncomplete": "Deine Daten wurden gelöscht, aber das Anmeldekonto konnte nicht entfernt werden. Bitte wende dich an den Support.",
     "deleteAccountFailed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es später erneut.",
     "accountDeleted": "Dein Konto wurde gelöscht.",
     "internetConnected": "Online",

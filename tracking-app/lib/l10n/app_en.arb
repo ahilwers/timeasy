@@ -379,6 +379,7 @@
         "description": "Shown when the session is too old for account deletion"
     },
     "deleteAccountUnavailable": "Account deletion is not available on this server.",
+    "deleteAccountIncomplete": "Your data was deleted, but the sign-in account could not be removed. Please contact support.",
     "@deleteAccountUnavailable": {
         "description": "Shown when the server cannot delete accounts"
     },

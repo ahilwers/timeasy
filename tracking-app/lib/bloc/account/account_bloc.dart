@@ -52,6 +52,11 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
         'account_deletion_unavailable',
         unavailable: true,
       ));
+    } on AccountDeletionIncompleteException {
+      emit(AccountDeletionError(
+        'account_deletion_incomplete',
+        incomplete: true,
+      ));
     } catch (e, stackTrace) {
       AppLogger.e('Account deletion failed', error: e, stackTrace: stackTrace);
       emit(AccountDeletionError(e.toString()));
@@ -76,6 +81,11 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
       emit(AccountDeletionError(
         'account_deletion_unavailable',
         unavailable: true,
+      ));
+    } on AccountDeletionIncompleteException {
+      emit(AccountDeletionError(
+        'account_deletion_incomplete',
+        incomplete: true,
       ));
     } catch (e, stackTrace) {
       AppLogger.e('Account deletion after re-authentication failed',

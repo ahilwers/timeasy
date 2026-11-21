@@ -421,6 +421,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Löschen des Kontos ist auf diesem Server nicht verfügbar.';
 
   @override
+  String get deleteAccountIncomplete =>
+      'Deine Daten wurden gelöscht, aber das Anmeldekonto konnte nicht entfernt werden. Bitte wende dich an den Support.';
+
+  @override
   String get deleteAccountFailed =>
       'Das Konto konnte nicht gelöscht werden. Bitte versuche es später erneut.';
 

@@ -644,6 +644,9 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
     if (error.unavailable) {
       return localizations.deleteAccountUnavailable;
     }
+    if (error.incomplete) {
+      return localizations.deleteAccountIncomplete;
+    }
     if (error.reauthRequired) {
       return localizations.deleteAccountReauthRequired;
     }

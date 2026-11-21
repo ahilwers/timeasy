@@ -34,10 +34,12 @@ class AccountDeletionError extends AccountState {
   final String message;
   final bool reauthRequired;
   final bool unavailable;
+  final bool incomplete;
 
   AccountDeletionError(
     this.message, {
     this.reauthRequired = false,
     this.unavailable = false,
+    this.incomplete = false,
   });
 }

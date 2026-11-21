@@ -419,6 +419,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Account deletion is not available on this server.';
 
   @override
+  String get deleteAccountIncomplete =>
+      'Your data was deleted, but the sign-in account could not be removed. Please contact support.';
+
+  @override
   String get deleteAccountFailed =>
       'The account could not be deleted. Please try again later.';
 
