@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware SubscriptionMiddleware, rateLimitMiddleware RateLimitMiddleware, trustedProxies []string, logger *slog.Logger, teamHandler TeamHandler, projectHandler ProjectHandler, timeEntryHandler TimeEntryHandler, timeEntryExportHandler TimeEntryExportHandler, syncHandler SyncHandler, weeklyStatisticsHandler WeeklyStatisticsHandler, externalIntegrationHandler ExternalIntegrationHandler, userExternalAccountHandler UserExternalAccountHandler, billingHandler *BillingHandler) *gin.Engine {
+func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware SubscriptionMiddleware, rateLimitMiddleware RateLimitMiddleware, trustedProxies []string, logger *slog.Logger, teamHandler TeamHandler, projectHandler ProjectHandler, timeEntryHandler TimeEntryHandler, timeEntryExportHandler TimeEntryExportHandler, syncHandler SyncHandler, weeklyStatisticsHandler WeeklyStatisticsHandler, externalIntegrationHandler ExternalIntegrationHandler, userExternalAccountHandler UserExternalAccountHandler, billingHandler *BillingHandler, accountHandler *AccountHandler) *gin.Engine {
 	// Set Gin to release mode to disable debug logging
 	gin.SetMode(gin.ReleaseMode)
 
@@ -29,16 +29,19 @@ func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware Subscript
 	// It protects every route, including the public billing status endpoint.
 	router.Use(rateLimitMiddleware.HandlerFunc())
 
-	// Billing endpoints. These are deliberately NOT behind the subscription
-	// check middleware: a user without an active subscription must still be
-	// able to check their subscription status, and every client polls the
-	// public status endpoint to decide whether billing UI is shown at all.
+	// Billing and account endpoints. These are deliberately NOT behind the
+	// subscription check middleware: a user without an active subscription must
+	// still be able to check their subscription status and delete their account.
 	// Checkout and subscription management happen in the clients via the
 	// RevenueCat SDKs, so no server-side billing action endpoints are needed.
+	// Account deletion relies on the Keycloak Admin API and the application
+	// database, not on an active subscription.
 	router.GET("/api/v1/billing/status", billingHandler.GetBillingStatus)
-	billingGroup := router.Group("/api/v1")
-	billingGroup.Use(authMiddleware.HandlerFunc())
-	billingGroup.GET("/subscription/status", billingHandler.GetSubscriptionStatus)
+	authOnlyGroup := router.Group("/api/v1")
+	authOnlyGroup.Use(authMiddleware.HandlerFunc())
+	authOnlyGroup.GET("/subscription/status", billingHandler.GetSubscriptionStatus)
+	authOnlyGroup.GET("/account/deletion-info", accountHandler.GetDeletionInfo)
+	authOnlyGroup.DELETE("/account", accountHandler.DeleteAccount)
 
 	protectedGroup := router.Group("/api/v1")
 	protectedGroup.Use(authMiddleware.HandlerFunc())

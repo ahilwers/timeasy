@@ -89,3 +89,37 @@ func NewProjectHasTimeEntriesError(projectId uuid.UUID) *ProjectHasTimeEntriesEr
 		Msg: fmt.Sprintf("project with id %v has time entries and cannot be deleted", projectId),
 	}
 }
+
+// AccountDeletionUnavailableError means the server cannot delete the Keycloak
+// identity because no admin client is configured.
+type AccountDeletionUnavailableError struct {
+	Msg string
+}
+
+func (e *AccountDeletionUnavailableError) Error() string {
+	return e.Msg
+}
+
+func NewAccountDeletionUnavailableError() *AccountDeletionUnavailableError {
+	return &AccountDeletionUnavailableError{
+		Msg: "account deletion is not configured on this server",
+	}
+}
+
+// AccountDeletionIdentityError means the application data was removed but the
+// Keycloak user could not be deleted. The operation can be retried.
+type AccountDeletionIdentityError struct {
+	Err error
+}
+
+func (e *AccountDeletionIdentityError) Error() string {
+	return fmt.Sprintf("failed to delete the Keycloak user: %v", e.Err)
+}
+
+func (e *AccountDeletionIdentityError) Unwrap() error {
+	return e.Err
+}
+
+func NewAccountDeletionIdentityError(err error) *AccountDeletionIdentityError {
+	return &AccountDeletionIdentityError{Err: err}
+}

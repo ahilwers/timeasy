@@ -12,6 +12,7 @@ import (
 	"timeasy-server/pkg/database"
 	"timeasy-server/pkg/database/postgresql"
 	"timeasy-server/pkg/external"
+	"timeasy-server/pkg/keycloak"
 	"timeasy-server/pkg/logging"
 	"timeasy-server/pkg/subscription"
 	"timeasy-server/pkg/sync"
@@ -76,17 +77,37 @@ func main() {
 	tokenVerifier := rest.NewKeycloakTokenVerifier(configuration.KeycloakHost, configuration.KeycloakRealm)
 	authMiddleware := rest.NewJwtAuthMiddleware(tokenVerifier)
 
+	// The admin client is only used for account deletion. Without it the
+	// deletion endpoints report themselves as unavailable, but nothing else
+	// changes.
+	keycloakAdminClient := keycloak.NewAdminClient(keycloak.Config{
+		BaseURL:      configuration.KeycloakHost,
+		Realm:        configuration.KeycloakRealm,
+		ClientID:     configuration.KeycloakAdminClientID,
+		ClientSecret: configuration.KeycloakAdminClientSecret,
+	})
+	if keycloakAdminClient.Enabled() {
+		slog.Info("Keycloak admin client configured: account deletion is available",
+			"client_id", configuration.KeycloakAdminClientID)
+	} else {
+		slog.Warn("Keycloak admin client not configured: account deletion is unavailable " +
+			"(set TIMEASY_KEYCLOAK_ADMIN_CLIENT_ID and TIMEASY_KEYCLOAK_ADMIN_CLIENT_SECRET)")
+	}
+
 	// Setup subscription checker (RevenueCat) and middleware.
 	// Without RevenueCat configuration (self-hosted instances) subscription
 	// checking is disabled and all requests are allowed.
 	var subscriptionChecker subscription.Checker
+	var accountCleaner subscription.AccountCleaner
 	if configuration.RevenueCatAPIKey != "" {
-		subscriptionChecker = subscription.NewRevenueCatChecker(subscription.RevenueCatConfig{
+		revenueCatChecker := subscription.NewRevenueCatChecker(subscription.RevenueCatConfig{
 			APIKey:        configuration.RevenueCatAPIKey,
 			ProjectID:     configuration.RevenueCatProjectID,
 			EntitlementID: configuration.RevenueCatEntitlementID,
 			CacheTTL:      time.Duration(configuration.SubscriptionCacheTTLMinutes) * time.Minute,
 		})
+		subscriptionChecker = revenueCatChecker
+		accountCleaner = revenueCatChecker
 		slog.Info("RevenueCat billing enabled",
 			"project_id", configuration.RevenueCatProjectID,
 			"entitlement_id", configuration.RevenueCatEntitlementID,
@@ -97,6 +118,7 @@ func main() {
 		}
 	} else {
 		subscriptionChecker = subscription.NewNoopChecker()
+		accountCleaner = subscription.NewNoopAccountCleaner()
 		slog.Info("Billing disabled (self-hosted mode): subscription checking is off")
 	}
 	if len(configuration.SubscriptionAllowlist) > 0 {
@@ -173,6 +195,10 @@ func main() {
 	weeklyStatisticsUsecase := usecase.NewWeeklyStatisticsUsecase(timeEntryUsecase)
 	weeklyStatisticsHandler := rest.NewWeeklyStatisticsHandler(tokenVerifier, weeklyStatisticsUsecase, projectUsecase)
 
+	accountRepository := postgresql.NewPostgreSQLAccountRepository(databaseService.Database.DB)
+	accountUsecase := usecase.NewAccountUsecase(accountRepository, accountCleaner, keycloakAdminClient)
+	accountHandler := rest.NewAccountHandler(accountUsecase)
+
 	timeEntryExportHandler := rest.NewTimeEntryExportHandler(tokenVerifier, timeEntryUsecase)
 	externalIntegrationHandler := rest.NewExternalIntegrationHandler(tokenVerifier, externalIntegrationUsecase)
 
@@ -203,7 +229,7 @@ func main() {
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
 
-	router := rest.SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, configuration.RateLimitTrustedProxies, logger, teamHandler, projectHandler, timeEntryHandler, timeEntryExportHandler, syncHandler, weeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler)
+	router := rest.SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, configuration.RateLimitTrustedProxies, logger, teamHandler, projectHandler, timeEntryHandler, timeEntryExportHandler, syncHandler, weeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler, accountHandler)
 
 	go func() {
 		slog.Info("Starting HTTP server", "port", configuration.ServerPort)

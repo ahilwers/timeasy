@@ -1,8 +1,11 @@
 package rest
 
 import (
+	"encoding/json"
 	"fmt"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/gofrs/uuid"
 	"github.com/lestrrat-go/jwx/v4/jwt"
@@ -24,6 +27,36 @@ func (v *keycloakToken) GetUserId() (uuid.UUID, error) {
 		return uuid.Nil, fmt.Errorf("token does not contain a subject")
 	}
 	return uuid.FromString(idStr)
+}
+
+// GetAuthTime returns the time of the original authentication. Keycloak keeps
+// it stable across refresh-token grants, so it can be used to require a fresh
+// login for destructive operations.
+func (v *keycloakToken) GetAuthTime() (time.Time, error) {
+	raw, ok := v.token.Field("auth_time")
+	if !ok {
+		return time.Time{}, fmt.Errorf("token does not contain auth_time")
+	}
+	switch value := raw.(type) {
+	case float64:
+		return time.Unix(int64(value), 0), nil
+	case int64:
+		return time.Unix(value, 0), nil
+	case json.Number:
+		seconds, err := value.Int64()
+		if err != nil {
+			return time.Time{}, fmt.Errorf("invalid auth_time: %w", err)
+		}
+		return time.Unix(seconds, 0), nil
+	case string:
+		seconds, err := strconv.ParseInt(value, 10, 64)
+		if err != nil {
+			return time.Time{}, fmt.Errorf("invalid auth_time: %w", err)
+		}
+		return time.Unix(seconds, 0), nil
+	default:
+		return time.Time{}, fmt.Errorf("auth_time has unexpected type %T", raw)
+	}
 }
 
 func (v *keycloakToken) HasRole(role string) (bool, error) {

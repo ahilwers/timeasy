@@ -4,7 +4,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"net/url"
@@ -104,10 +103,6 @@ func NewRevenueCatChecker(cfg RevenueCatConfig) *RevenueCatChecker {
 		now:              time.Now,
 		cache:            make(map[string]cacheEntry),
 	}
-}
-
-func (c *RevenueCatChecker) IsEnabled() bool {
-	return true
 }
 
 func (c *RevenueCatChecker) CheckSubscription(ctx context.Context, userID string) (bool, error) {
@@ -245,34 +240,11 @@ func (c *RevenueCatChecker) clearUserCache(userID string) {
 	delete(c.cache, userID)
 }
 
-// doJSON performs an authenticated RevenueCat API request. It returns the HTTP
-// status code; a non-nil error means a transport-level failure so callers can
-// fail open.
+// doJSON performs an authenticated RevenueCat API request without a request
+// body. It returns the HTTP status code; a non-nil error means a transport-level
+// failure so callers can fail open.
 func (c *RevenueCatChecker) doJSON(ctx context.Context, method, path string, out any) (int, error) {
-	req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, nil)
-	if err != nil {
-		return 0, fmt.Errorf("failed to create revenuecat request: %w", err)
-	}
-	req.Header.Set("Authorization", "Bearer "+c.apiKey)
-	req.Header.Set("Accept", "application/json")
-	resp, err := c.httpClient.Do(req)
-	if err != nil {
-		return 0, fmt.Errorf("revenuecat request failed: %w", err)
-	}
-	defer resp.Body.Close()
-	data, err := io.ReadAll(io.LimitReader(resp.Body, 1<<20))
-	if err != nil {
-		return resp.StatusCode, fmt.Errorf("failed to read revenuecat response: %w", err)
-	}
-	// Only 2xx responses carry a payload we care about; error responses are
-	// evaluated by their status code alone, so an HTML error page from a proxy
-	// must not turn into a decode error.
-	if out != nil && resp.StatusCode >= 200 && resp.StatusCode < 300 && len(data) > 0 {
-		if err := json.Unmarshal(data, out); err != nil {
-			return resp.StatusCode, fmt.Errorf("failed to decode revenuecat response (status %d, body %.120q): %w", resp.StatusCode, data, err)
-		}
-	}
-	return resp.StatusCode, nil
+	return c.doJSONWithBody(ctx, method, path, nil, out)
 }
 
 type revenueCatCustomerResponse struct {

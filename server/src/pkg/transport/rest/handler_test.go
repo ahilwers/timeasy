@@ -1,13 +1,16 @@
 package rest
 
 import (
+	"context"
 	"encoding/json"
 	"log"
 	"log/slog"
 	"os"
 	"testing"
+	"time"
 	"timeasy-server/pkg/database/postgresql"
 	"timeasy-server/pkg/external"
+	"timeasy-server/pkg/keycloak"
 	"timeasy-server/pkg/subscription"
 	"timeasy-server/pkg/test"
 	"timeasy-server/pkg/usecase"
@@ -56,20 +59,47 @@ func (t *authTokenMock) HasRole(role string) (bool, error) {
 	return args.Get(0).(bool), args.Error(1)
 }
 
+func (t *authTokenMock) GetAuthTime() (time.Time, error) {
+	args := t.Called()
+	return args.Get(0).(time.Time), args.Error(1)
+}
+
+// fakeAccountAdmin is an enabled Keycloak admin client for handler tests.
+type fakeAccountAdmin struct {
+	enabled bool
+	err     error
+	deleted []string
+}
+
+func newFakeAccountAdmin() *fakeAccountAdmin {
+	return &fakeAccountAdmin{enabled: true}
+}
+
+func (f *fakeAccountAdmin) Enabled() bool { return f.enabled }
+
+func (f *fakeAccountAdmin) DeleteUser(_ context.Context, userID string) error {
+	f.deleted = append(f.deleted, userID)
+	return f.err
+}
+
 type HandlerTest struct {
 	ProjectUsecase          usecase.ProjectUsecase
 	TimeEntryUsecase        usecase.TimeEntryUsecase
 	TeamUsecase             usecase.TeamUsecase
 	SyncUsecase             usecase.SyncUsecase
 	WeeklyStatisticsUsecase *usecase.WeeklyStatisticsUsecase
+	AccountUsecase          usecase.AccountUsecase
 	ProjectHandler          ProjectHandler
 	TimeEntryHandler        TimeEntryHandler
 	TeamHandler             TeamHandler
 	SyncHandler             SyncHandler
 	WeeklyStatisticsHandler WeeklyStatisticsHandler
 	TimeEntryExportHandler  TimeEntryExportHandler
+	AccountHandler          *AccountHandler
 	Router                  *gin.Engine
 	tokenVerifier           TokenVerifier
+	accountAdmin            keycloak.AdminClient
+	subscriptionChecker     subscription.Checker
 }
 
 type ErrorResult struct {
@@ -78,7 +108,9 @@ type ErrorResult struct {
 
 func NewHandlerTest(tokenVerifier TokenVerifier) *HandlerTest {
 	return &HandlerTest{
-		tokenVerifier: tokenVerifier,
+		tokenVerifier:       tokenVerifier,
+		accountAdmin:        newFakeAccountAdmin(),
+		subscriptionChecker: subscription.NewNoopChecker(),
 	}
 }
 
@@ -116,6 +148,9 @@ func (t *HandlerTest) initUsecases() {
 
 	t.WeeklyStatisticsUsecase = usecase.NewWeeklyStatisticsUsecase(t.TimeEntryUsecase)
 
+	accountRepository := postgresql.NewPostgreSQLAccountRepository(test.Database.DB)
+	t.AccountUsecase = usecase.NewAccountUsecase(accountRepository, subscription.NewNoopAccountCleaner(), t.accountAdmin)
+
 }
 
 func (t *HandlerTest) initHandlers() {
@@ -151,15 +186,16 @@ func (t *HandlerTest) initHandlers() {
 	userExternalAccountHandler := NewUserExternalAccountHandler(t.tokenVerifier, userExternalAccountUsecase)
 
 	// Use the noop subscription checker in tests (allows all requests)
-	subscriptionMiddleware := NewSubscriptionCheckMiddleware(subscription.NewNoopChecker())
+	subscriptionMiddleware := NewSubscriptionCheckMiddleware(t.subscriptionChecker)
 	billingHandler := NewBillingHandler(subscription.NewNoopChecker(), "")
+	t.AccountHandler = NewAccountHandler(t.AccountUsecase)
 
 	// Rate limiting and trusted proxies are disabled in these tests so they
 	// cannot interfere with the assertion of specific HTTP status codes.
 	rateLimitMiddleware := NewNoopRateLimitMiddleware()
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	t.Router = SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, nil, logger, t.TeamHandler, t.ProjectHandler, t.TimeEntryHandler, t.TimeEntryExportHandler, t.SyncHandler, t.WeeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler)
+	t.Router = SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, nil, logger, t.TeamHandler, t.ProjectHandler, t.TimeEntryHandler, t.TimeEntryExportHandler, t.SyncHandler, t.WeeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler, t.AccountHandler)
 }
 
 func AssertErrorMessageEquals(t *testing.T, responseBody []byte, expectedMessage string) {

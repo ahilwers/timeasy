@@ -19,6 +19,8 @@ type Configuration struct {
 	DbPassword                  string
 	KeycloakHost                string
 	KeycloakRealm               string
+	KeycloakAdminClientID       string // Service-account client for the Keycloak Admin API (account deletion)
+	KeycloakAdminClientSecret   string
 	SyncActiveInterval          int      // Minutes - sync interval for active projects
 	SyncRecentInterval          int      // Minutes - sync interval for recently active projects
 	SyncDormantInterval         int      // Minutes - sync interval for dormant projects
@@ -41,31 +43,33 @@ type Configuration struct {
 func GetConfiguration() (Configuration, error) {
 	fs := flag.NewFlagSet("timeasy", flag.ContinueOnError)
 	var (
-		serverPort              = fs.String("server-port", "8080", "HTTP server port")
-		dbHost                  = fs.String("database-host", "localhost", "database host")
-		dbPort                  = fs.String("database-port", "5432", "database port")
-		dbName                  = fs.String("database-name", "timeasy", "database name")
-		dbUser                  = fs.String("database-user", "dbuser", "database user")
-		dbPassword              = fs.String("database-password", "dbpassword", "database password")
-		keycloakHost            = fs.String("keycloak-host", "http://localhost:8180", "keycloak host")
-		keycloakRealm           = fs.String("keycloak-realm", "timeasy", "keycloak realm")
-		syncActiveInterval      = fs.String("sync-active-interval", "15", "Sync interval for active projects (minutes)")
-		syncRecentInterval      = fs.String("sync-recent-interval", "60", "Sync interval for recently active projects (minutes)")
-		syncDormantInterval     = fs.String("sync-dormant-interval", "1440", "Sync interval for dormant projects (minutes)")
-		syncMaxConcurrent       = fs.String("sync-max-concurrent", "3", "Maximum concurrent sync operations")
-		lokiEndpoint            = fs.String("loki-endpoint", "", "Loki server endpoint for logging (e.g., https://loki.example.com/loki/api/v1/push)")
-		lokiBearerToken         = fs.String("loki-bearer-token", "", "Bearer token for Loki authentication")
-		logLevel                = fs.String("log-level", "INFO", "Log level: DEBUG, INFO, WARN, ERROR")
-		revenueCatAPIKey        = fs.String("revenuecat-api-key", "", "RevenueCat v2 secret API key (empty = billing disabled, self-hosted mode)")
-		revenueCatWebAPIKey     = fs.String("revenuecat-web-api-key", "", "Public RevenueCat Web Billing SDK key served to the web client")
-		revenueCatProjectID     = fs.String("revenuecat-project-id", "", "RevenueCat project ID required when billing is enabled")
-		revenueCatEntitlementID = fs.String("revenuecat-entitlement-id", "", "RevenueCat entitlement ID (entl...) required when billing is enabled")
-		subscriptionCacheTTL    = fs.String("subscription-cache-ttl-minutes", "15", "Minutes a subscription check result is cached")
-		subscriptionAllowlist   = fs.String("subscription-allowlist", "", "Comma-separated Keycloak user IDs that get full access without a subscription (owner/testers)")
-		rateLimitEnabled        = fs.String("rate-limit-enabled", "true", "Enable IP-based rate limiting (true/false)")
-		rateLimitPerMinute      = fs.String("rate-limit-requests-per-minute", "300", "Sustained requests per minute allowed per client IP")
-		rateLimitBurst          = fs.String("rate-limit-burst", "100", "Short-term spike above the sustained rate (token bucket size)")
-		rateLimitTrustedProxies = fs.String("rate-limit-trusted-proxies", "0.0.0.0/0,::/0", "Comma-separated CIDRs of reverse proxies trusted to set X-Forwarded-For")
+		serverPort                = fs.String("server-port", "8080", "HTTP server port")
+		dbHost                    = fs.String("database-host", "localhost", "database host")
+		dbPort                    = fs.String("database-port", "5432", "database port")
+		dbName                    = fs.String("database-name", "timeasy", "database name")
+		dbUser                    = fs.String("database-user", "dbuser", "database user")
+		dbPassword                = fs.String("database-password", "dbpassword", "database password")
+		keycloakHost              = fs.String("keycloak-host", "http://localhost:8180", "keycloak host")
+		keycloakRealm             = fs.String("keycloak-realm", "timeasy", "keycloak realm")
+		keycloakAdminClientID     = fs.String("keycloak-admin-client-id", "", "confidential Keycloak client for account deletion (service account with manage-users)")
+		keycloakAdminClientSecret = fs.String("keycloak-admin-client-secret", "", "secret of the Keycloak admin client (required for account deletion)")
+		syncActiveInterval        = fs.String("sync-active-interval", "15", "Sync interval for active projects (minutes)")
+		syncRecentInterval        = fs.String("sync-recent-interval", "60", "Sync interval for recently active projects (minutes)")
+		syncDormantInterval       = fs.String("sync-dormant-interval", "1440", "Sync interval for dormant projects (minutes)")
+		syncMaxConcurrent         = fs.String("sync-max-concurrent", "3", "Maximum concurrent sync operations")
+		lokiEndpoint              = fs.String("loki-endpoint", "", "Loki server endpoint for logging (e.g., https://loki.example.com/loki/api/v1/push)")
+		lokiBearerToken           = fs.String("loki-bearer-token", "", "Bearer token for Loki authentication")
+		logLevel                  = fs.String("log-level", "INFO", "Log level: DEBUG, INFO, WARN, ERROR")
+		revenueCatAPIKey          = fs.String("revenuecat-api-key", "", "RevenueCat v2 secret API key (empty = billing disabled, self-hosted mode)")
+		revenueCatWebAPIKey       = fs.String("revenuecat-web-api-key", "", "Public RevenueCat Web Billing SDK key served to the web client")
+		revenueCatProjectID       = fs.String("revenuecat-project-id", "", "RevenueCat project ID required when billing is enabled")
+		revenueCatEntitlementID   = fs.String("revenuecat-entitlement-id", "", "RevenueCat entitlement ID (entl...) required when billing is enabled")
+		subscriptionCacheTTL      = fs.String("subscription-cache-ttl-minutes", "15", "Minutes a subscription check result is cached")
+		subscriptionAllowlist     = fs.String("subscription-allowlist", "", "Comma-separated Keycloak user IDs that get full access without a subscription (owner/testers)")
+		rateLimitEnabled          = fs.String("rate-limit-enabled", "true", "Enable IP-based rate limiting (true/false)")
+		rateLimitPerMinute        = fs.String("rate-limit-requests-per-minute", "300", "Sustained requests per minute allowed per client IP")
+		rateLimitBurst            = fs.String("rate-limit-burst", "100", "Short-term spike above the sustained rate (token bucket size)")
+		rateLimitTrustedProxies   = fs.String("rate-limit-trusted-proxies", "0.0.0.0/0,::/0", "Comma-separated CIDRs of reverse proxies trusted to set X-Forwarded-For")
 
 		_ = fs.String("config", "", "config file (optional)")
 	)
@@ -98,6 +102,8 @@ func GetConfiguration() (Configuration, error) {
 	configuration.DbPort = port
 	configuration.KeycloakHost = *keycloakHost
 	configuration.KeycloakRealm = *keycloakRealm
+	configuration.KeycloakAdminClientID = strings.TrimSpace(*keycloakAdminClientID)
+	configuration.KeycloakAdminClientSecret = strings.TrimSpace(*keycloakAdminClientSecret)
 
 	syncActive, err := strconv.Atoi(*syncActiveInterval)
 	if err != nil {
