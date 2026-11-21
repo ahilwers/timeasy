@@ -39,6 +39,10 @@ services:
       - TIMEASY_DATABASE_USER=dbuser
       - TIMEASY_DATABASE_PASSWORD=dbpassword
       - TIMEASY_KEYCLOAK_HOST=https://auth.timeasy.org
+      # Account deletion needs a confidential Keycloak client with the
+      # realm-management roles view-users and manage-users. See ../README.md.
+      # - TIMEASY_KEYCLOAK_ADMIN_CLIENT_ID=timeasy-server-admin
+      # - TIMEASY_KEYCLOAK_ADMIN_CLIENT_SECRET=
       # Billing is optional: self-hosted instances run without RevenueCat config.
       # Uncomment to enable subscription checking via RevenueCat (v2).
       # - TIMEASY_REVENUECAT_API_KEY=
