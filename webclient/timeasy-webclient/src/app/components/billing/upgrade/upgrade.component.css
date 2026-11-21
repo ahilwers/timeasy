@@ -1,5 +1,6 @@
 .upgrade-container {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   min-height: 60vh;
@@ -54,4 +55,18 @@
 .upgrade-hint {
   font-size: 0.9rem;
   color: var(--p-text-muted-color, #6b7280);
+}
+
+.account-link {
+  margin-top: 1rem;
+}
+
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--p-primary-color, #3b82f6);
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
 }

@@ -1,23 +1,33 @@
 
-import { Component, OnInit, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import Keycloak from 'keycloak-js';
 import { MessageService } from '@openng/optimus-ui/api';
 import { ButtonModule } from '@openng/optimus-ui/button';
 import { CardModule } from '@openng/optimus-ui/card';
+import { Checkbox } from '@openng/optimus-ui/checkbox';
+import { Dialog } from '@openng/optimus-ui/dialog';
+import { InputText } from '@openng/optimus-ui/inputtext';
 import { ProgressSpinnerModule } from '@openng/optimus-ui/progressspinner';
 import { ToastModule } from '@openng/optimus-ui/toast';
 
 import { Router } from '@angular/router';
 import { UserProfile } from '../../interfaces/auth-provider.interface';
+import { AccountDeletionInfo } from '../../models/account.model';
+import { AccountService } from '../../services/account.service';
 import { BillingService } from '../../services/billing.service';
 
 @Component({
     selector: 'app-user-profile',
     standalone: true,
     imports: [
+    FormsModule,
     CardModule,
     ButtonModule,
+    Checkbox,
+    Dialog,
+    InputText,
     ToastModule,
     ProgressSpinnerModule,
     TranslatePipe
@@ -31,12 +41,46 @@ export class UserProfileComponent implements OnInit {
     private readonly keycloak = inject(Keycloak);
     private readonly translateService = inject(TranslateService);
     private readonly billingService = inject(BillingService);
+    private readonly accountService = inject(AccountService);
 
     user = signal<UserProfile | null>(null);
     isLoading = signal(false);
     isPortalLoading = signal(false);
     /** Exposed for the template: billing UI (manage subscription) only shows when enabled. */
     readonly billingEnabled = this.billingService.billingEnabled;
+
+    /** Account deletion info; null while loading or when the server cannot delete accounts. */
+    deletionInfo = signal<AccountDeletionInfo | null>(null);
+    showDeleteDialog = signal(false);
+    confirmationText = signal('');
+    acknowledgeStoreSubscription = signal(false);
+    isDeleting = signal(false);
+
+    /** Subscriptions the server cancels automatically (web/Paddle). */
+    webSubscriptions = computed(() =>
+        (this.deletionInfo()?.subscriptions ?? []).filter((subscription) => subscription.willBeCancelled));
+    /** Store subscriptions the user has to cancel in the App Store / Play Store. */
+    storeSubscriptions = computed(() =>
+        (this.deletionInfo()?.subscriptions ?? []).filter((subscription) => !subscription.willBeCancelled));
+    canDelete = computed(() =>
+        this.confirmationText().trim().toUpperCase() === 'DELETE' &&
+        (this.storeSubscriptions().length === 0 || this.acknowledgeStoreSubscription()));
+
+    /** RevenueCat store identifiers are technical; show a friendly name. */
+    storeDisplayName(store: string): string {
+        switch (store) {
+            case 'app_store':
+                return 'App Store';
+            case 'play_store':
+                return 'Google Play';
+            case 'paddle':
+            case 'rc_billing':
+            case 'web_billing':
+                return 'Web';
+            default:
+                return store;
+        }
+    }
 
     availableLanguages = [
         { code: 'en', name: 'English' },
@@ -57,6 +101,7 @@ export class UserProfileComponent implements OnInit {
     async ngOnInit() {
         await this.loadUserProfile();
         this.billingService.loadBillingStatus().subscribe();
+        this.loadDeletionInfo();
     }
 
     openSubscriptionPortal() {
@@ -82,6 +127,83 @@ export class UserProfileComponent implements OnInit {
                 this.showError('license.portalError');
             }
         });
+    }
+
+    openDeleteDialog() {
+        this.confirmationText.set('');
+        this.acknowledgeStoreSubscription.set(false);
+        this.showDeleteDialog.set(true);
+    }
+
+    closeDeleteDialog() {
+        if (this.isDeleting()) {
+            return;
+        }
+        this.showDeleteDialog.set(false);
+    }
+
+    /**
+     * Deletes the account. The server requires a fresh login (auth_time < 5
+     * minutes); when the current session is older, the user is sent through
+     * Keycloak with prompt=login and can retry afterwards.
+     */
+    deleteAccount() {
+        if (!this.canDelete() || this.isDeleting()) {
+            return;
+        }
+        this.isDeleting.set(true);
+        this.accountService.deleteAccount().subscribe({
+            next: () => {
+                this.isDeleting.set(false);
+                this.showDeleteDialog.set(false);
+                this.logoutAfterDeletion();
+            },
+            error: (error) => {
+                this.isDeleting.set(false);
+                if (error?.status === 401 && error?.error?.error === 'reauth_required') {
+                    this.showDeleteDialog.set(false);
+                    this.showError('user.profile.deleteAccount.reauthRequired');
+                    this.reauthenticate();
+                    return;
+                }
+                if (error?.status === 503) {
+                    this.showError('user.profile.deleteAccount.unavailable');
+                    return;
+                }
+                this.showError('user.profile.deleteAccount.failed');
+            }
+        });
+    }
+
+    private loadDeletionInfo() {
+        this.accountService.getDeletionInfo().subscribe({
+            next: (info) => this.deletionInfo.set(info),
+            error: () => {
+                // The delete action stays hidden; the rest of the profile works.
+                this.deletionInfo.set(null);
+            }
+        });
+    }
+
+    /** Forces a fresh Keycloak login so the server accepts the deletion. */
+    private reauthenticate() {
+        this.keycloak.login({
+            prompt: 'login',
+            redirectUri: window.location.href
+        }).catch(() => {
+            this.showError('user.profile.deleteAccount.reauthFailed');
+        });
+    }
+
+    /** Clears the local session after the account no longer exists. */
+    private async logoutAfterDeletion() {
+        try {
+            await this.keycloak.logout({ redirectUri: window.location.origin + '/' });
+        } catch {
+            // The Keycloak user is gone, so the end-session call may fail.
+            this.keycloak.clearToken();
+            window.location.href = '/';
+        }
     }
 
     private async loadUserProfile() {

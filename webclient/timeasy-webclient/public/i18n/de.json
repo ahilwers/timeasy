@@ -123,6 +123,27 @@
                 "passwordAuthenticationRequired": "Sie müssen angemeldet sein, um das Passwort zu ändern.",
                 "accountManagementUnavailable": "Kontoverwaltung ist nicht verfügbar. Bitte wenden Sie sich an den Support.",
                 "passwordChangeUnavailable": "Passwort-Änderungsseite ist nicht verfügbar. Bitte wenden Sie sich an den Support."
+            },
+            "deleteAccount": {
+                "title": "Konto löschen",
+                "description": "Lösche dein Konto und alle zugehörigen Daten dauerhaft. Dies kann nicht rückgängig gemacht werden.",
+                "action": "Konto löschen",
+                "warning": "Dadurch werden deine Zeiteinträge, Projekte und Teammitgliedschaften dauerhaft gelöscht. Geteilte Team-Projekte werden an ein anderes Teammitglied übertragen.",
+                "summary": {
+                    "projects": "Projekte: {{count}}",
+                    "timeEntries": "Zeiteinträge: {{count}}",
+                    "teams": "Teammitgliedschaften: {{count}}"
+                },
+                "webSubscriptionInfo": "Dein Web-Abo wird zum Ende des aktuellen Abrechnungszeitraums automatisch gekündigt.",
+                "storeSubscriptionWarning": "Du hast außerdem ein Store-Abo. Das Löschen deines Kontos kündigt es nicht. Kündige es zuerst im App Store oder bei Google Play, sonst verlängert es sich weiter.",
+                "manageSubscription": "Abo verwalten",
+                "acknowledgeStoreSubscription": "Mir ist klar, dass mein Store-Abo nicht automatisch gekündigt wird.",
+                "confirmationLabel": "Gib DELETE ein, um zu bestätigen:",
+                "confirmationPlaceholder": "DELETE",
+                "reauthRequired": "Bitte melde dich erneut an, um dein Konto zu löschen.",
+                "reauthFailed": "Die erneute Anmeldung konnte nicht gestartet werden. Bitte versuche es erneut.",
+                "unavailable": "Das Löschen des Kontos ist auf diesem Server nicht verfügbar.",
+                "failed": "Das Konto konnte nicht gelöscht werden. Bitte versuche es später erneut."
             }
         },
         "password": {
@@ -241,7 +262,8 @@
             "annual": "Jährlich",
             "openingCheckout": "Checkout wird geöffnet...",
             "billingDisabled": "Diese timeasy-Instanz nutzt keine Abonnements.",
-            "checkoutError": "Der Checkout konnte nicht geöffnet werden. Bitte versuche es später erneut."
+            "checkoutError": "Der Checkout konnte nicht geöffnet werden. Bitte versuche es später erneut.",
+            "accountLink": "Konto löschen oder Profil verwalten"
         },
         "success": {
             "title": "Danke für dein Abo!",

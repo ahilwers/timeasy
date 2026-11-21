@@ -51,5 +51,81 @@
             </div>
         </ng-template>
     </p-card>
+
+    @if (deletionInfo()?.enabled) {
+    <!-- Danger zone: permanent account deletion -->
+    <p-card class="danger-card" [header]="('user.profile.deleteAccount.title' | translate)">
+        <p class="danger-description">{{ 'user.profile.deleteAccount.description' | translate }}</p>
+        <ng-template pTemplate="footer">
+            <div class="button-group">
+                <p-button [label]="'user.profile.deleteAccount.action' | translate" icon="pi pi-trash"
+                    severity="danger" (onClick)="openDeleteDialog()"></p-button>
+            </div>
+        </ng-template>
+    </p-card>
+    }
+
+    <p-dialog [visible]="showDeleteDialog()" (visibleChange)="showDeleteDialog.set($event)" [modal]="true"
+        [closable]="!isDeleting()" [dismissableMask]="!isDeleting()" [style]="{ width: '560px' }"
+        [header]="('user.profile.deleteAccount.title' | translate)">
+        <div class="delete-dialog-content">
+            <p>{{ 'user.profile.deleteAccount.warning' | translate }}</p>
+
+            @if (deletionInfo(); as info) {
+            <ul class="delete-summary">
+                <li>{{ 'user.profile.deleteAccount.summary.projects' | translate: { count: info.data.projects } }}</li>
+                <li>{{ 'user.profile.deleteAccount.summary.timeEntries' | translate: { count: info.data.timeEntries } }}</li>
+                <li>{{ 'user.profile.deleteAccount.summary.teams' | translate: { count: info.data.teams } }}</li>
+            </ul>
+
+            @if (webSubscriptions().length > 0) {
+            <p class="subscription-info">
+                <i class="pi pi-info-circle"></i>
+                {{ 'user.profile.deleteAccount.webSubscriptionInfo' | translate }}
+            </p>
+            }
+
+            @if (storeSubscriptions().length > 0) {
+            <div class="store-subscription-warning">
+                <p><strong>{{ 'user.profile.deleteAccount.storeSubscriptionWarning' | translate }}</strong></p>
+                <ul>
+                    @for (subscription of storeSubscriptions(); track subscription.store) {
+                    <li>
+                        <span>{{ storeDisplayName(subscription.store) }}</span>
+                        @if (subscription.managementUrl) {
+                        <a [href]="subscription.managementUrl" target="_blank" rel="noopener noreferrer">
+                            {{ 'user.profile.deleteAccount.manageSubscription' | translate }}
+                        </a>
+                        }
+                    </li>
+                    }
+                </ul>
+                <label class="acknowledge-row" for="acknowledge-store">
+                    <p-checkbox [binary]="true" [ngModel]="acknowledgeStoreSubscription()"
+                        (ngModelChange)="acknowledgeStoreSubscription.set($event)" inputId="acknowledge-store"></p-checkbox>
+                    <span>{{ 'user.profile.deleteAccount.acknowledgeStoreSubscription' | translate }}</span>
+                </label>
+            </div>
+            }
+            }
+
+            <label class="confirmation-label" for="delete-confirmation">
+                {{ 'user.profile.deleteAccount.confirmationLabel' | translate }}
+            </label>
+            <input pInputText id="delete-confirmation" class="confirmation-input" autocomplete="off"
+                [ngModel]="confirmationText()" (ngModelChange)="confirmationText.set($event)"
+                [placeholder]="'user.profile.deleteAccount.confirmationPlaceholder' | translate">
+        </div>
+
+        <ng-template pTemplate="footer">
+            <div class="button-group">
+                <p-button [label]="'globals.cancel' | translate" severity="secondary" [disabled]="isDeleting()"
+                    (onClick)="closeDeleteDialog()"></p-button>
+                <p-button [label]="'user.profile.deleteAccount.action' | translate" icon="pi pi-trash"
+                    severity="danger" [disabled]="!canDelete()" [loading]="isDeleting()"
+                    (onClick)="deleteAccount()"></p-button>
+            </div>
+        </ng-template>
+    </p-dialog>
     }
 </div>

@@ -190,6 +190,22 @@ export async function installApiMocks(context: BrowserContext, store: MockStore)
     if (path === '/subscription/status') {
       return json(route, { active: false });
     }
+    if (path === '/account/deletion-info') {
+      return json(route, {
+        enabled: true,
+        subscriptions: [],
+        data: {
+          projects: store.projects.length,
+          timeEntries: store.timeEntries.length,
+          teams: 0,
+        },
+      });
+    }
+    if (path === '/account' && method === 'DELETE') {
+      store.projects = [];
+      store.timeEntries = [];
+      return json(route, { deleted: true, subscription: { cancelled: 0, storeSubscriptions: [] } });
+    }
     if (path === '/user/external-accounts') {
       return json(route, []);
     }

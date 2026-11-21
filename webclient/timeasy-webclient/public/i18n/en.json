@@ -123,6 +123,27 @@
                 "passwordAuthenticationRequired": "You must be logged in to change your password.",
                 "accountManagementUnavailable": "Unable to access account management. Please contact support.",
                 "passwordChangeUnavailable": "Unable to access change password page. Please contact support."
+            },
+            "deleteAccount": {
+                "title": "Delete account",
+                "description": "Permanently delete your account and all associated data. This cannot be undone.",
+                "action": "Delete account",
+                "warning": "This permanently deletes your time entries, projects and team memberships. Shared team projects are transferred to another team member.",
+                "summary": {
+                    "projects": "Projects: {{count}}",
+                    "timeEntries": "Time entries: {{count}}",
+                    "teams": "Team memberships: {{count}}"
+                },
+                "webSubscriptionInfo": "Your web subscription will be cancelled automatically at the end of the current billing period.",
+                "storeSubscriptionWarning": "You also have a store subscription. Deleting your account does not cancel it. Cancel it in the App Store or Google Play first, otherwise it will keep renewing.",
+                "manageSubscription": "Manage subscription",
+                "acknowledgeStoreSubscription": "I understand that my store subscription is not cancelled automatically.",
+                "confirmationLabel": "Type DELETE to confirm:",
+                "confirmationPlaceholder": "DELETE",
+                "reauthRequired": "Please sign in again to delete your account.",
+                "reauthFailed": "The fresh sign-in could not be started. Please try again.",
+                "unavailable": "Account deletion is not available on this server.",
+                "failed": "The account could not be deleted. Please try again later."
             }
         },
         "password": {
@@ -241,7 +262,8 @@
             "annual": "Yearly",
             "openingCheckout": "Opening checkout...",
             "billingDisabled": "This timeasy instance does not use subscriptions.",
-            "checkoutError": "The checkout could not be opened. Please try again later."
+            "checkoutError": "The checkout could not be opened. Please try again later.",
+            "accountLink": "Delete account or manage your profile"
         },
         "success": {
             "title": "Thank you for subscribing!",

@@ -65,6 +65,70 @@
   margin-left: 0.5rem;
 }
 
+.danger-card {
+  border: 1px solid var(--p-red-200, #fecaca);
+}
+
+.danger-description {
+  margin: 0;
+  color: #666;
+}
+
+.delete-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.delete-summary {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.subscription-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f1f5f9;
+}
+
+.store-subscription-warning {
+  padding: 12px;
+  border-radius: 8px;
+  background: #fef3c7;
+}
+
+.store-subscription-warning p {
+  margin: 0 0 8px;
+}
+
+.store-subscription-warning ul {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+
+.store-subscription-warning a {
+  margin-left: 8px;
+}
+
+.acknowledge-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.confirmation-label {
+  font-weight: 600;
+}
+
+.confirmation-input {
+  width: 100%;
+}
+
 
 
 @media (max-width: 600px) {

@@ -65,6 +65,11 @@ export class UpgradeComponent implements OnInit {
     });
   }
 
+  /** Opens the profile page, where the account can be deleted. */
+  openProfile(): void {
+    this.router.navigate(['/user']);
+  }
+
   private loadPrices(): void {
     this.billingService.getPackages().then(({monthly, annual}) => {
       this.monthlyPrice.set(monthly?.webBillingProduct.price.formattedPrice ?? null);
