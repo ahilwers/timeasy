@@ -48,17 +48,36 @@ class OpenIdAuthenticationService {
   /// Runs the Keycloak authorization code flow. With [register] set, Keycloak
   /// shows its registration page instead of the login form.
   Future<ApiCredentials?> authenticate({bool register = false}) async {
+    return _authorize(register ? _registrationRequest() : _loginRequest());
+  }
+
+  /// Forces a fresh Keycloak login (`prompt=login`). Destructive operations
+  /// such as account deletion require a recent `auth_time`; a normal login
+  /// could reuse an existing SSO session and keep the old auth time.
+  Future<ApiCredentials?> reauthenticate() async {
+    return _authorize(_reauthRequest());
+  }
+
+  AuthorizationTokenRequest _reauthRequest() {
+    return AuthorizationTokenRequest(
+      clientId,
+      redirectUri,
+      issuer: _issuer,
+      scopes: scopes,
+      promptValues: ['login'],
+      externalUserAgent: ExternalUserAgent.ephemeralAsWebAuthenticationSession,
+    );
+  }
+
+  Future<ApiCredentials?> _authorize(AuthorizationTokenRequest request) async {
     const method = 'OpenIdAuthenticationService.authenticate';
-    AppLogger.i('Starting authentication flow (register: $register)',
-        method: method);
+    AppLogger.i('Starting authentication flow', method: method);
     AppLogger.d('Issuer: $_issuer, RedirectUri: $redirectUri', method: method);
 
     try {
       AppLogger.d('Calling authorizeAndExchangeCode', method: method);
       final AuthorizationTokenResponse? result =
-          await _appAuth.authorizeAndExchangeCode(
-        register ? _registrationRequest() : _loginRequest(),
-      );
+          await _appAuth.authorizeAndExchangeCode(request);
 
       if (result == null) {
         AppLogger.w('Authentication returned null result', method: method);

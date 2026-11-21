@@ -35,6 +35,16 @@ class ApiService {
     return response;
   }
 
+  Future<http.Response> delete(String endpoint,
+      {Map<String, dynamic>? data}) async {
+    final uri = Uri.parse('$baseUrl$endpoint');
+    var response = await _client.delete(uri,
+        headers: _createHeaders(),
+        body: data != null ? jsonEncode(data) : null);
+    _checkResponseForKnownErrors(response);
+    return response;
+  }
+
   bool isSuccessStatusCode(int statusCode) {
     return statusCode >= 200 && statusCode < 300;
   }

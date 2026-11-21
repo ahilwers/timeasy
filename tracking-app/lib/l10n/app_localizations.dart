@@ -770,6 +770,90 @@ abstract class AppLocalizations {
   /// **'Log out'**
   String get logout;
 
+  /// Title of the account deletion card in the settings screen
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccountSection;
+
+  /// Explanation shown next to the delete account button
+  ///
+  /// In en, this message translates to:
+  /// **'Permanently delete your account and all associated data. This cannot be undone.'**
+  String get deleteAccountDescription;
+
+  /// Button and dialog title for deleting the account
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get deleteAccount;
+
+  /// Warning shown in the delete account confirmation dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Your projects, time entries and team memberships will be permanently deleted. Shared team projects are transferred to the remaining team members.'**
+  String get deleteAccountWarning;
+
+  /// Summary of the data that will be deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Projects: {projects} · Time entries: {timeEntries} · Team memberships: {teams}'**
+  String deleteAccountSummary(int projects, int timeEntries, int teams);
+
+  /// Shown when a web (Paddle) subscription will be cancelled by the server
+  ///
+  /// In en, this message translates to:
+  /// **'Your web subscription is cancelled automatically at the end of the current billing period.'**
+  String get deleteAccountWebSubscriptionInfo;
+
+  /// Shown when an App Store or Google Play subscription must be cancelled by the user
+  ///
+  /// In en, this message translates to:
+  /// **'You also have a store subscription. Deleting your account does not cancel it. Cancel it in the App Store or Google Play first, otherwise it keeps renewing.'**
+  String get deleteAccountStoreSubscriptionWarning;
+
+  /// Checkbox that must be ticked before deleting an account with a store subscription
+  ///
+  /// In en, this message translates to:
+  /// **'I understand that my store subscription is not cancelled automatically.'**
+  String get deleteAccountAcknowledgeStore;
+
+  /// Label of the confirmation text field
+  ///
+  /// In en, this message translates to:
+  /// **'Type DELETE to confirm:'**
+  String get deleteAccountConfirmationLabel;
+
+  /// Shown when the user cancels the re-authentication required for deletion
+  ///
+  /// In en, this message translates to:
+  /// **'The fresh sign-in was cancelled. The account was not deleted.'**
+  String get deleteAccountReauthCancelled;
+
+  /// Shown when the session is too old for account deletion
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to delete your account.'**
+  String get deleteAccountReauthRequired;
+
+  /// Shown when the server cannot delete accounts
+  ///
+  /// In en, this message translates to:
+  /// **'Account deletion is not available on this server.'**
+  String get deleteAccountUnavailable;
+
+  /// Generic error shown when account deletion fails
+  ///
+  /// In en, this message translates to:
+  /// **'The account could not be deleted. Please try again later.'**
+  String get deleteAccountFailed;
+
+  /// Confirmation shown after the account was deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Your account has been deleted.'**
+  String get accountDeleted;
+
   /// Shown when the device has an internet connection
   ///
   /// In en, this message translates to:

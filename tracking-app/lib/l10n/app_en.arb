@@ -323,6 +323,73 @@
     "@logout": {
         "description": "Button that signs the user out"
     },
+    "deleteAccountSection": "Delete account",
+    "@deleteAccountSection": {
+        "description": "Title of the account deletion card in the settings screen"
+    },
+    "deleteAccountDescription": "Permanently delete your account and all associated data. This cannot be undone.",
+    "@deleteAccountDescription": {
+        "description": "Explanation shown next to the delete account button"
+    },
+    "deleteAccount": "Delete account",
+    "@deleteAccount": {
+        "description": "Button and dialog title for deleting the account"
+    },
+    "deleteAccountWarning": "Your projects, time entries and team memberships will be permanently deleted. Shared team projects are transferred to the remaining team members.",
+    "@deleteAccountWarning": {
+        "description": "Warning shown in the delete account confirmation dialog"
+    },
+    "deleteAccountSummary": "Projects: {projects} · Time entries: {timeEntries} · Team memberships: {teams}",
+    "@deleteAccountSummary": {
+        "description": "Summary of the data that will be deleted",
+        "placeholders": {
+            "projects": {
+                "type": "int"
+            },
+            "timeEntries": {
+                "type": "int"
+            },
+            "teams": {
+                "type": "int"
+            }
+        }
+    },
+    "deleteAccountWebSubscriptionInfo": "Your web subscription is cancelled automatically at the end of the current billing period.",
+    "@deleteAccountWebSubscriptionInfo": {
+        "description": "Shown when a web (Paddle) subscription will be cancelled by the server"
+    },
+    "deleteAccountStoreSubscriptionWarning": "You also have a store subscription. Deleting your account does not cancel it. Cancel it in the App Store or Google Play first, otherwise it keeps renewing.",
+    "@deleteAccountStoreSubscriptionWarning": {
+        "description": "Shown when an App Store or Google Play subscription must be cancelled by the user"
+    },
+    "deleteAccountAcknowledgeStore": "I understand that my store subscription is not cancelled automatically.",
+    "@deleteAccountAcknowledgeStore": {
+        "description": "Checkbox that must be ticked before deleting an account with a store subscription"
+    },
+    "deleteAccountConfirmationLabel": "Type DELETE to confirm:",
+    "@deleteAccountConfirmationLabel": {
+        "description": "Label of the confirmation text field"
+    },
+    "deleteAccountReauthCancelled": "The fresh sign-in was cancelled. The account was not deleted.",
+    "@deleteAccountReauthCancelled": {
+        "description": "Shown when the user cancels the re-authentication required for deletion"
+    },
+    "deleteAccountReauthRequired": "Please sign in again to delete your account.",
+    "@deleteAccountReauthRequired": {
+        "description": "Shown when the session is too old for account deletion"
+    },
+    "deleteAccountUnavailable": "Account deletion is not available on this server.",
+    "@deleteAccountUnavailable": {
+        "description": "Shown when the server cannot delete accounts"
+    },
+    "deleteAccountFailed": "The account could not be deleted. Please try again later.",
+    "@deleteAccountFailed": {
+        "description": "Generic error shown when account deletion fails"
+    },
+    "accountDeleted": "Your account has been deleted.",
+    "@accountDeleted": {
+        "description": "Confirmation shown after the account was deleted"
+    },
     "internetConnected": "Online",
     "@internetConnected": {
         "description": "Shown when the device has an internet connection"

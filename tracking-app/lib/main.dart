@@ -6,6 +6,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:timeasy/bloc/authentication/authentication_bloc.dart';
 import 'package:timeasy/bloc/authentication/authentication_event.dart';
 import 'package:timeasy/bloc/authentication/authentication_state.dart';
+import 'package:timeasy/bloc/account/account_bloc.dart';
 import 'package:timeasy/bloc/internetconnection/internet_connection_bloc.dart';
 import 'package:timeasy/bloc/internetconnection/internet_connection_event.dart';
 import 'package:timeasy/bloc/internetconnection/internet_connection_state.dart';
@@ -51,6 +52,7 @@ void main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(create: (context) => AuthenticationBloc()),
+        BlocProvider(create: (context) => AccountBloc()),
         BlocProvider(create: (context) => InternetConnectionBloc()),
         BlocProvider(create: (context) => SynchronizationBloc()),
         BlocProvider(create: (context) => SelectedProjectBloc()),

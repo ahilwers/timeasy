@@ -58,4 +58,22 @@ void main() {
     expect(response.statusCode, 200);
     expect(response.body, '{"ok":true}');
   });
+
+  test('delete sends the JSON body and returns the response', () async {
+    late http.Request captured;
+    final client = MockClient((request) async {
+      captured = request;
+      return http.Response('{"deleted":true}', 200);
+    });
+    final api = ApiService(baseUrl: 'https://example.com', token: 't', client: client);
+
+    final response = await api.delete('/account', data: {'confirmation': 'DELETE'});
+
+    expect(captured.method, 'DELETE');
+    expect(captured.url.toString(), 'https://example.com/account');
+    expect(captured.body, '{"confirmation":"DELETE"}');
+    expect(captured.headers['Authorization'], 'Bearer t');
+    expect(response.statusCode, 200);
+    expect(response.body, '{"deleted":true}');
+  });
 }

@@ -373,6 +373,59 @@ class AppLocalizationsEn extends AppLocalizations {
   String get logout => 'Log out';
 
   @override
+  String get deleteAccountSection => 'Delete account';
+
+  @override
+  String get deleteAccountDescription =>
+      'Permanently delete your account and all associated data. This cannot be undone.';
+
+  @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountWarning =>
+      'Your projects, time entries and team memberships will be permanently deleted. Shared team projects are transferred to the remaining team members.';
+
+  @override
+  String deleteAccountSummary(int projects, int timeEntries, int teams) {
+    return 'Projects: $projects · Time entries: $timeEntries · Team memberships: $teams';
+  }
+
+  @override
+  String get deleteAccountWebSubscriptionInfo =>
+      'Your web subscription is cancelled automatically at the end of the current billing period.';
+
+  @override
+  String get deleteAccountStoreSubscriptionWarning =>
+      'You also have a store subscription. Deleting your account does not cancel it. Cancel it in the App Store or Google Play first, otherwise it keeps renewing.';
+
+  @override
+  String get deleteAccountAcknowledgeStore =>
+      'I understand that my store subscription is not cancelled automatically.';
+
+  @override
+  String get deleteAccountConfirmationLabel => 'Type DELETE to confirm:';
+
+  @override
+  String get deleteAccountReauthCancelled =>
+      'The fresh sign-in was cancelled. The account was not deleted.';
+
+  @override
+  String get deleteAccountReauthRequired =>
+      'Please sign in again to delete your account.';
+
+  @override
+  String get deleteAccountUnavailable =>
+      'Account deletion is not available on this server.';
+
+  @override
+  String get deleteAccountFailed =>
+      'The account could not be deleted. Please try again later.';
+
+  @override
+  String get accountDeleted => 'Your account has been deleted.';
+
+  @override
   String get internetConnected => 'Online';
 
   @override

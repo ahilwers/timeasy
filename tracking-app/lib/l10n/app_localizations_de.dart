@@ -374,6 +374,60 @@ class AppLocalizationsDe extends AppLocalizations {
   String get logout => 'Abmelden';
 
   @override
+  String get deleteAccountSection => 'Konto löschen';
+
+  @override
+  String get deleteAccountDescription =>
+      'Lösche dein Konto und alle zugehörigen Daten dauerhaft. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get deleteAccount => 'Konto löschen';
+
+  @override
+  String get deleteAccountWarning =>
+      'Deine Projekte, Zeiteinträge und Teammitgliedschaften werden dauerhaft gelöscht. Geteilte Team-Projekte werden an die verbleibenden Teammitglieder übertragen.';
+
+  @override
+  String deleteAccountSummary(int projects, int timeEntries, int teams) {
+    return 'Projekte: $projects · Zeiteinträge: $timeEntries · Teammitgliedschaften: $teams';
+  }
+
+  @override
+  String get deleteAccountWebSubscriptionInfo =>
+      'Dein Web-Abo wird zum Ende des aktuellen Abrechnungszeitraums automatisch gekündigt.';
+
+  @override
+  String get deleteAccountStoreSubscriptionWarning =>
+      'Du hast außerdem ein Store-Abo. Das Löschen deines Kontos kündigt es nicht. Kündige es zuerst im App Store oder bei Google Play, sonst verlängert es sich weiter.';
+
+  @override
+  String get deleteAccountAcknowledgeStore =>
+      'Mir ist klar, dass mein Store-Abo nicht automatisch gekündigt wird.';
+
+  @override
+  String get deleteAccountConfirmationLabel =>
+      'Gib DELETE ein, um zu bestätigen:';
+
+  @override
+  String get deleteAccountReauthCancelled =>
+      'Die erneute Anmeldung wurde abgebrochen. Das Konto wurde nicht gelöscht.';
+
+  @override
+  String get deleteAccountReauthRequired =>
+      'Bitte melde dich erneut an, um dein Konto zu löschen.';
+
+  @override
+  String get deleteAccountUnavailable =>
+      'Das Löschen des Kontos ist auf diesem Server nicht verfügbar.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Das Konto konnte nicht gelöscht werden. Bitte versuche es später erneut.';
+
+  @override
+  String get accountDeleted => 'Dein Konto wurde gelöscht.';
+
+  @override
   String get internetConnected => 'Online';
 
   @override
