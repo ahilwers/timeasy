@@ -1,0 +1,7 @@
+@if (links().length > 0) {
+<nav class="legal-links">
+  @for (link of links(); track link.label) {
+  <a [href]="link.url" target="_blank" rel="noopener">{{ link.label | translate }}</a>
+  }
+</nav>
+}

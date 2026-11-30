@@ -40,6 +40,7 @@ export class BillingService {
   private readonly billingEnabledSignal = signal<boolean | null>(null);
   private readonly webApiKeySignal = signal<string | null>(null);
   private purchases: Purchases | null = null;
+  private publicPurchases: Purchases | null = null;
 
   /** Whether billing is enabled on the server (null = not loaded yet). */
   billingEnabled = computed(() => this.billingEnabledSignal());
@@ -73,6 +74,18 @@ export class BillingService {
   /** Loads the monthly/annual packages (including localized prices) of the current offering. */
   async getPackages(): Promise<BillingPackages> {
     const purchases = await this.getPurchases();
+    const offerings = await purchases.getOfferings();
+    return this.packagesFrom(offerings.current);
+  }
+
+  /**
+   * Loads the monthly/annual packages for anonymous visitors, e.g. to show
+   * prices on the public landing page. Uses a RevenueCat anonymous app user ID
+   * (persisted in this browser) instead of a logged-in Keycloak user. It never
+   * shares state with {@link getPackages}, which is bound to the signed-in user.
+   */
+  async getPublicPackages(): Promise<BillingPackages> {
+    const purchases = await this.getPublicPurchases();
     const offerings = await purchases.getOfferings();
     return this.packagesFrom(offerings.current);
   }
@@ -126,12 +139,6 @@ export class BillingService {
 
   /**
    * Lazily configures the RevenueCat Web SDK exactly once, using the Keycloak
-   * user ID as the RevenueCat App User ID. This is the same ID the server uses
-   * for entitlement checks and the mobile apps use after login, so a purchase
-   * on any platform unlocks the same account.
-   */
-  /**
-   * Lazily configures the RevenueCat Web SDK exactly once, using the Keycloak
    * user ID as the RevenueCat App User ID. The public API key comes from the
    * server's billing status endpoint, so it is not baked into this build.
    */
@@ -154,6 +161,43 @@ export class BillingService {
       this.purchases = Purchases.configure({apiKey, appUserId});
     }
     return this.purchases;
+  }
+
+  /**
+   * Configures the SDK with a stable anonymous app user ID for public price
+   * display. Kept separate from {@link getPurchases} so it can never be used
+   * for an authenticated purchase.
+   */
+  private async getPublicPurchases(): Promise<Purchases> {
+    if (!this.publicPurchases) {
+      let apiKey = this.webApiKeySignal();
+      if (!apiKey) {
+        await firstValueFrom(this.loadBillingStatus());
+        apiKey = this.webApiKeySignal();
+      }
+      if (!apiKey) {
+        throw new Error('RevenueCat web billing is not configured on this server');
+      }
+      this.publicPurchases = Purchases.configure({apiKey, appUserId: this.anonymousAppUserId()});
+    }
+    return this.publicPurchases;
+  }
+
+  private anonymousAppUserId(): string {
+    const storageKey = 'timeasy_anonymous_app_user_id';
+    try {
+      const stored = localStorage.getItem(storageKey);
+      if (stored) {
+        return stored;
+      }
+      const generated = Purchases.generateRevenueCatAnonymousAppUserId();
+      localStorage.setItem(storageKey, generated);
+      return generated;
+    } catch {
+      // Storage can be unavailable (private mode); a per-page-load ID is fine
+      // for displaying prices.
+      return Purchases.generateRevenueCatAnonymousAppUserId();
+    }
   }
 
   private customerEmail(): string | undefined {

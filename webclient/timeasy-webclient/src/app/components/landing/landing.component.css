@@ -1,0 +1,92 @@
+.landing {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding: 2rem 0;
+  max-width: 60rem;
+}
+
+.landing-hero h1 {
+  font-size: 2.25rem;
+  line-height: 1.2;
+  margin-bottom: 1rem;
+}
+
+.landing-subtitle {
+  font-size: 1.15rem;
+  color: var(--p-text-muted-color);
+  margin-bottom: 1.5rem;
+  max-width: 40rem;
+}
+
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.landing-section h2 {
+  font-size: 1.4rem;
+  margin-bottom: 1rem;
+}
+
+.landing-features {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+}
+
+.landing-feature {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  background: var(--p-surface-card);
+}
+
+.landing-feature i {
+  font-size: 1.5rem;
+  color: var(--p-primary-color);
+}
+
+.landing-feature h3 {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.landing-feature p {
+  color: var(--p-text-muted-color);
+  font-size: 0.95rem;
+}
+
+.landing-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  max-width: 34rem;
+}
+
+.landing-price {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+
+.landing-price-value {
+  font-size: 1.75rem;
+  font-weight: bold;
+}
+
+.landing-price-period {
+  color: var(--p-text-muted-color);
+}
+
+.landing-note {
+  margin-top: 1rem;
+  color: var(--p-text-muted-color);
+  font-size: 0.9rem;
+}

@@ -7,6 +7,7 @@ import { MenuItem } from '@openng/optimus-ui/api';
 import { Button } from '@openng/optimus-ui/button';
 import { Menu } from '@openng/optimus-ui/menu';
 import { Popover } from '@openng/optimus-ui/popover';
+import { forgetSessionHint } from '../../utils/session-hint';
 
 @Component({
     selector: 'app-header',
@@ -51,6 +52,7 @@ export class HeaderComponent {
             }
             if (keycloakEvent.type === KeycloakEventType.AuthLogout) {
                 this.authenticated = false;
+                forgetSessionHint();
                 this.updateMenu();
             }
         });
@@ -64,6 +66,7 @@ export class HeaderComponent {
     }
 
     logout() {
+        forgetSessionHint();
         this.keyCloak.logout()
     }
 

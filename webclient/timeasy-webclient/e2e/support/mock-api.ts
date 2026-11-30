@@ -187,6 +187,9 @@ export async function installApiMocks(context: BrowserContext, store: MockStore)
     if (path === '/billing/status') {
       return json(route, { enabled: false, webApiKey: null });
     }
+    if (path === '/public/config') {
+      return json(route, { landing: { enabled: false } });
+    }
     if (path === '/subscription/status') {
       return json(route, { active: false });
     }

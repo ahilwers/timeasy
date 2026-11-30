@@ -1,5 +1,6 @@
 import {provideRouter, Routes} from '@angular/router';
 import {canActivateAuth} from './guards/auth.guard';
+import {landingGuard} from './guards/landing.guard';
 
 const routes: Routes = [
   { path: 'register', canActivate: [canActivateAuth], data: { authAction: 'register' }, children: [] },
@@ -18,9 +19,11 @@ const routes: Routes = [
     canActivate: [canActivateAuth],
   },
   {
+    // Public landing page when the server enables it (hosted service); otherwise
+    // the guard redirects to the dashboard, which requires authentication.
     path: '',
-    loadComponent: () => import('./components/dashboard/dashboard.component').then(m => m.DashboardComponent),
-    canActivate: [canActivateAuth],
+    canActivate: [landingGuard],
+    loadComponent: () => import('./components/landing/landing.component').then(m => m.LandingComponent),
   },
   {
     path: 'dashboard',

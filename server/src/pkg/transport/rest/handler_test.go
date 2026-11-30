@@ -153,13 +153,14 @@ func (t *HandlerTest) initHandlers() {
 	// Use the noop subscription checker in tests (allows all requests)
 	subscriptionMiddleware := NewSubscriptionCheckMiddleware(subscription.NewNoopChecker())
 	billingHandler := NewBillingHandler(subscription.NewNoopChecker(), "")
+	publicConfigHandler := NewPublicConfigHandler(false, "", "")
 
 	// Rate limiting and trusted proxies are disabled in these tests so they
 	// cannot interfere with the assertion of specific HTTP status codes.
 	rateLimitMiddleware := NewNoopRateLimitMiddleware()
 
 	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
-	t.Router = SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, nil, logger, t.TeamHandler, t.ProjectHandler, t.TimeEntryHandler, t.TimeEntryExportHandler, t.SyncHandler, t.WeeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler)
+	t.Router = SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, nil, logger, t.TeamHandler, t.ProjectHandler, t.TimeEntryHandler, t.TimeEntryExportHandler, t.SyncHandler, t.WeeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler, publicConfigHandler)
 }
 
 func AssertErrorMessageEquals(t *testing.T, responseBody []byte, expectedMessage string) {
