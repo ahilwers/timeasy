@@ -6,11 +6,12 @@ import {ProgressSpinnerModule} from '@openng/optimus-ui/progressspinner';
 import {catchError, forkJoin, of} from 'rxjs';
 import {BillingInterval, BillingService} from '../../../services/billing.service';
 import {CardComponent} from '../../card/card.component';
+import {LegalLinksComponent} from '../../legal-links/legal-links.component';
 
 @Component({
   selector: 'app-upgrade',
   standalone: true,
-  imports: [TranslatePipe, CardComponent, ButtonModule, ProgressSpinnerModule],
+  imports: [TranslatePipe, CardComponent, ButtonModule, ProgressSpinnerModule, LegalLinksComponent],
   templateUrl: './upgrade.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './upgrade.component.css'

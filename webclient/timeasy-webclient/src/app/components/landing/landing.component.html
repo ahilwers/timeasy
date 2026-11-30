@@ -1,0 +1,51 @@
+<section class="landing">
+  <header class="landing-hero">
+    <h1>{{ 'landing.hero.title' | translate: {product: productName()} }}</h1>
+    <p class="landing-subtitle">{{ 'landing.hero.subtitle' | translate }}</p>
+    <div class="landing-actions">
+      <p-button icon="pi pi-user-plus" [label]="'landing.actions.signUp' | translate" (onClick)="signUp()" />
+      <p-button icon="pi pi-sign-in" severity="secondary" [outlined]="true"
+                [label]="'landing.actions.signIn' | translate" (onClick)="signIn()" />
+    </div>
+  </header>
+
+  <section class="landing-section">
+    <h2>{{ 'landing.features.title' | translate }}</h2>
+    <ul class="landing-features">
+      @for (feature of features; track feature.title) {
+      <li class="landing-feature">
+        <i class="{{ feature.icon }}"></i>
+        <div>
+          <h3>{{ feature.title | translate }}</h3>
+          <p>{{ feature.description | translate }}</p>
+        </div>
+      </li>
+      }
+    </ul>
+  </section>
+
+  @if (billingEnabled() && (monthlyPrice() || annualPrice())) {
+  <section class="landing-section">
+    <h2>{{ 'landing.pricing.title' | translate }}</h2>
+    <div class="landing-plans">
+      @if (monthlyPrice(); as price) {
+      <app-card [header]="'landing.pricing.monthly' | translate">
+        <div class="landing-price">
+          <span class="landing-price-value">{{ price }}</span>
+          <span class="landing-price-period">{{ 'landing.pricing.perMonth' | translate }}</span>
+        </div>
+      </app-card>
+      }
+      @if (annualPrice(); as price) {
+      <app-card [header]="'landing.pricing.annual' | translate">
+        <div class="landing-price">
+          <span class="landing-price-value">{{ price }}</span>
+          <span class="landing-price-period">{{ 'landing.pricing.perYear' | translate }}</span>
+        </div>
+      </app-card>
+      }
+    </div>
+    <p class="landing-note">{{ 'landing.pricing.note' | translate }}</p>
+  </section>
+  }
+</section>

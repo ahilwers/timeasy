@@ -277,5 +277,44 @@
             "saturday": "Saturday",
             "sunday": "Sunday"
         }
+    },
+    "landing": {
+        "hero": {
+            "title": "Time tracking with {{product}}",
+            "subtitle": "Track your work in the browser or in the app: log time against your issues, start and stop the timer with one click and keep an eye on your week."
+        },
+        "actions": {
+            "signIn": "Sign in",
+            "signUp": "Create account"
+        },
+        "features": {
+            "title": "What you get",
+            "tracking": {
+                "title": "Track your time",
+                "description": "Start and stop the timer with one click, or add entries manually."
+            },
+            "projects": {
+                "title": "Organise projects",
+                "description": "Group your work by project and team and keep an overview."
+            },
+            "reports": {
+                "title": "Review your week",
+                "description": "Weekly overview, statistics and exports for your customers."
+            }
+        },
+        "pricing": {
+            "title": "Pricing",
+            "monthly": "Monthly",
+            "annual": "Yearly",
+            "perMonth": "per month",
+            "perYear": "per year",
+            "note": "Prices may vary by country. The final price, including any applicable taxes, is shown in the checkout before you buy."
+        }
+    },
+    "legal": {
+        "terms": "Terms",
+        "privacy": "Privacy policy",
+        "refunds": "Cancellation & refunds",
+        "imprint": "Imprint"
     }
 }

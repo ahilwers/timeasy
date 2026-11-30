@@ -85,7 +85,36 @@ curl -i http://127.0.0.1:8080/api/v1/projects
 
 With billing disabled the first response is `{"enabled":false}`; the second should return 401. These checks do not prove that login works. Visit your HTTPS web URL, sign in with a Keycloak user and verify an authenticated API request in the browser. Also test the externally exposed HTTPS endpoints and mobile login/logout if used. Never share tokens, credentials or unredacted Compose output when troubleshooting.
 
-## 5. Backups and updates
+## 5. Public landing page and payment-provider files
+
+Optional: a hosted service can show the web client's public landing page (see the [web client README](../../webclient/timeasy-webclient/README.md#public-landing-page-optional)) by setting these values on the API:
+
+```text
+TIMEASY_PUBLIC_LANDING=true
+TIMEASY_PUBLIC_PRODUCT_NAME=example
+TIMEASY_PUBLIC_LEGAL_BASE_URL=https://example.org
+```
+
+Leave all three unset for a private instance; the web client then behaves exactly as before. The settings are served by the public `GET /api/v1/public/config`, so no web image rebuild is needed.
+
+If you use Paddle (directly or through RevenueCat), Paddle approves the domain that loads the checkout. That approval is independent of Apple Pay. Apple Pay works without domain verification (Paddle then opens its wallet popup from a Paddle domain), but verifying the domain is recommended and needs a file that is **not** part of this repository:
+
+1. Make sure the domain is added and approved under **Paddle > My account > Settings > Website approval**.
+2. Download Paddle's domain association file from <https://developer.paddle.com/.well-known/apple-developer-merchantid-domain-association> (one public file for all Paddle sellers; Apple treats Paddle as the merchant).
+3. Put it into the served web root, for example by mounting it into the web container: `./well-known:/usr/share/nginx/html/.well-known:ro`.
+4. Click **Confirm verification** next to your domain in the Paddle dashboard.
+
+Check that the URL returns the file content (`text/plain`, ~9 KB, starting with `{"pspId"...` encoded) and not `index.html`:
+
+```bash
+curl -s https://example.org/.well-known/apple-developer-merchantid-domain-association | head -c 60
+```
+
+The included nginx configuration serves existing files under `/.well-known/` directly and returns `404` for missing ones instead of the single-page app. Apple fetches the file from Apple Pay servers, so the domain must be publicly reachable over HTTPS without a redirect, a bot challenge or an authentication prompt.
+
+Paddle must approve the exact domain that loads the checkout; with this client's embedded checkout that is your own web client domain, not `pay.rev.cat` (only RevenueCat-hosted purchase links and funnels use that domain).
+
+## 6. Backups and updates
 
 Back up both the application database and Keycloak's database/configuration. Preserve your deployment configuration securely as well. Keycloak user IDs identify the owners of timeasy data; recreating users instead of restoring them can break access to that data. Backups include personal data and may include integration tokens, so encrypt them, control access and keep a separate copy outside the Docker host.
 

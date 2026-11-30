@@ -2,7 +2,7 @@
 
 The Angular web client provides a browser interface for timeasy projects, time entries, and statistics. It requires the Go API and Keycloak for normal authenticated use; unlike the mobile app, it is not an offline-first client. The web client and server are works in progress. See the [repository overview](../../README.md), [server instructions](../../server/README.md), [mobile app](../../tracking-app/README.md), and [contribution guide](../../CONTRIBUTING.md).
 
-> **Self-hosters:** The production Docker image compiles `apiUrl` and `authUrl` from `src/environments/environment.ts`, currently pointing to the hosted timeasy.org services. Configure URLs reachable by your users' browsers and rebuild the image for your instance. Of these settings, only the public RevenueCat web billing key is supplied at runtime by the server. See [endpoint configuration](#endpoint-configuration).
+> **Self-hosters:** The production Docker image compiles `apiUrl` and `authUrl` from `src/environments/environment.ts`, currently pointing to the hosted timeasy.org services. Configure URLs reachable by your users' browsers and rebuild the image for your instance. Runtime settings supplied by the server are the public RevenueCat web billing key and the optional [public landing page](#public-landing-page-optional), which stays off unless your server enables it. See [endpoint configuration](#endpoint-configuration).
 
 ## Prerequisites and development
 
@@ -61,6 +61,22 @@ Live mode requires the API at `localhost:8080`, Keycloak at `localhost:8180`, re
 ## Localization
 
 Translations use `@ngx-translate` and are loaded from `public/i18n/en.json` and `public/i18n/de.json`. Keep keys in both files aligned. The app prefers the authenticated Keycloak profile locale, then the browser language, with English as fallback. Date/number formatting also uses browser locale settings. No Flutter localization generation step is needed for this client.
+
+## Public landing page (optional)
+
+By default the client has no public pages: `/` requires a login and redirects anonymous visitors to Keycloak. A hosted service can show a public landing page instead, which describes the product and its prices and links the operator's terms, privacy, refund and imprint pages. This is what commercial checkout providers (e.g. Paddle) require to approve the domain the checkout is served from.
+
+The page is configured **on the server**, not in the build, so a single web image stays usable for every deployment and no branding or legal page of the hosted service is baked into this repository:
+
+| Server setting | Effect |
+| --- | --- |
+| `TIMEASY_PUBLIC_LANDING=true` | `/` shows the public landing page to anonymous visitors |
+| `TIMEASY_PUBLIC_PRODUCT_NAME` | Product name on the landing page (default: `timeasy`) |
+| `TIMEASY_PUBLIC_LEGAL_BASE_URL` | Base URL for `/{en,de}/terms`, `/privacy`, `/refunds` and `/imprint`; the links only appear when set |
+
+The client reads these settings from the public `GET /api/v1/public/config` on startup. When the endpoint is unreachable or the landing page is disabled, it falls back to the previous behaviour: `/` redirects to `/dashboard`, which requires authentication. Self-hosted instances therefore need no changes.
+
+With the landing page enabled, anonymous visitors are no longer redirected to Keycloak on page load. The client remembers a successful login in a non-sensitive `session_hint` cookie and only restores an existing SSO session when that hint is present; everyone else sees the landing page immediately. Prices on the landing page use a RevenueCat anonymous app user ID and are hidden when the server has no billing configured.
 
 ## Optional billing
 

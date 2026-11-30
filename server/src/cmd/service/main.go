@@ -105,6 +105,12 @@ func main() {
 	}
 	subscriptionMiddleware := rest.NewSubscriptionCheckMiddleware(subscriptionChecker)
 	billingHandler := rest.NewBillingHandler(subscriptionChecker, configuration.RevenueCatWebAPIKey)
+	publicConfigHandler := rest.NewPublicConfigHandler(configuration.PublicLandingEnabled, configuration.PublicProductName, configuration.PublicLegalBaseURL)
+	if configuration.PublicLandingEnabled {
+		slog.Info("Public landing page enabled on the web client",
+			"product_name", configuration.PublicProductName,
+			"legal_base_url", configuration.PublicLegalBaseURL)
+	}
 
 	// Setup IP-based rate limiting. Limits apply per client IP and per
 	// server instance; self-hosted instances can disable it entirely.
@@ -203,7 +209,7 @@ func main() {
 	c := make(chan os.Signal, 1)
 	signal.Notify(c, os.Interrupt, syscall.SIGTERM)
 
-	router := rest.SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, configuration.RateLimitTrustedProxies, logger, teamHandler, projectHandler, timeEntryHandler, timeEntryExportHandler, syncHandler, weeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler)
+	router := rest.SetupRouter(authMiddleware, subscriptionMiddleware, rateLimitMiddleware, configuration.RateLimitTrustedProxies, logger, teamHandler, projectHandler, timeEntryHandler, timeEntryExportHandler, syncHandler, weeklyStatisticsHandler, externalIntegrationHandler, userExternalAccountHandler, billingHandler, publicConfigHandler)
 
 	go func() {
 		slog.Info("Starting HTTP server", "port", configuration.ServerPort)

@@ -277,5 +277,44 @@
             "saturday": "Samstag",
             "sunday": "Sonntag"
         }
+    },
+    "landing": {
+        "hero": {
+            "title": "Zeiterfassung mit {{product}}",
+            "subtitle": "Erfasse deine Arbeit im Browser oder in der App: buche Zeit direkt auf deine Issues, starte und stoppe den Timer mit einem Klick und behalte deine Woche im Blick."
+        },
+        "actions": {
+            "signIn": "Anmelden",
+            "signUp": "Konto erstellen"
+        },
+        "features": {
+            "title": "Was du bekommst",
+            "tracking": {
+                "title": "Zeit erfassen",
+                "description": "Starte und stoppe den Timer mit einem Klick oder trage Zeiten manuell nach."
+            },
+            "projects": {
+                "title": "Projekte organisieren",
+                "description": "Ordne deine Arbeit nach Projekten und Teams und behalte den Überblick."
+            },
+            "reports": {
+                "title": "Woche auswerten",
+                "description": "Wochenübersicht, Statistiken und Exporte für deine Kunden."
+            }
+        },
+        "pricing": {
+            "title": "Preise",
+            "monthly": "Monatlich",
+            "annual": "Jährlich",
+            "perMonth": "pro Monat",
+            "perYear": "pro Jahr",
+            "note": "Preise können je nach Land variieren. Der endgültige Preis inklusive anfallender Steuern wird vor dem Kauf im Checkout angezeigt."
+        }
+    },
+    "legal": {
+        "terms": "AGB",
+        "privacy": "Datenschutz",
+        "refunds": "Widerruf & Erstattung",
+        "imprint": "Impressum"
     }
 }

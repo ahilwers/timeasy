@@ -46,6 +46,18 @@ Settings can be supplied as `TIMEASY_*` environment variables, command-line flag
 
 See [configuration.go](src/pkg/configuration/configuration.go) for all flags and defaults, including sync scheduler settings. Billing and rate-limit settings are described below. In Compose, `localhost` inside the API container refers to that container, not the host or another service.
 
+## Public landing page (optional)
+
+The web client shows no public pages by default: `/` requires a login. A hosted service can enable a public landing page that presents the product, its prices and the operator's legal pages to anonymous visitors — a common requirement for payment providers that approve the domain the checkout is served from.
+
+```text
+TIMEASY_PUBLIC_LANDING=true                          # default false; served by GET /api/v1/public/config
+TIMEASY_PUBLIC_PRODUCT_NAME=example                  # optional, product name on the landing page
+TIMEASY_PUBLIC_LEGAL_BASE_URL=https://example.org     # optional, links to /{en,de}/{terms,privacy,refunds,imprint}
+```
+
+All values are exposed through the public `GET /api/v1/public/config` endpoint, so clients need no rebuild. Keep the defaults (landing off, no product name, no legal base URL) for self-hosted instances: the web client then behaves exactly as before and never shows or links content of the hosted service.
+
 ## Billing (optional)
 
 Billing is optional. When `TIMEASY_REVENUECAT_API_KEY` is unset, subscription checking is disabled and the subscription middleware does not return 402. Authentication and the other deployment requirements still apply.

@@ -7,7 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware SubscriptionMiddleware, rateLimitMiddleware RateLimitMiddleware, trustedProxies []string, logger *slog.Logger, teamHandler TeamHandler, projectHandler ProjectHandler, timeEntryHandler TimeEntryHandler, timeEntryExportHandler TimeEntryExportHandler, syncHandler SyncHandler, weeklyStatisticsHandler WeeklyStatisticsHandler, externalIntegrationHandler ExternalIntegrationHandler, userExternalAccountHandler UserExternalAccountHandler, billingHandler *BillingHandler) *gin.Engine {
+func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware SubscriptionMiddleware, rateLimitMiddleware RateLimitMiddleware, trustedProxies []string, logger *slog.Logger, teamHandler TeamHandler, projectHandler ProjectHandler, timeEntryHandler TimeEntryHandler, timeEntryExportHandler TimeEntryExportHandler, syncHandler SyncHandler, weeklyStatisticsHandler WeeklyStatisticsHandler, externalIntegrationHandler ExternalIntegrationHandler, userExternalAccountHandler UserExternalAccountHandler, billingHandler *BillingHandler, publicConfigHandler *PublicConfigHandler) *gin.Engine {
 	// Set Gin to release mode to disable debug logging
 	gin.SetMode(gin.ReleaseMode)
 
@@ -36,6 +36,10 @@ func SetupRouter(authMiddleware AuthMiddleware, subscriptionMiddleware Subscript
 	// Checkout and subscription management happen in the clients via the
 	// RevenueCat SDKs, so no server-side billing action endpoints are needed.
 	router.GET("/api/v1/billing/status", billingHandler.GetBillingStatus)
+	// Public runtime configuration (landing page on/off, product name, legal
+	// links). Outside the auth middleware because the landing page is rendered
+	// for anonymous visitors, like the billing status.
+	router.GET("/api/v1/public/config", publicConfigHandler.GetPublicConfig)
 	billingGroup := router.Group("/api/v1")
 	billingGroup.Use(authMiddleware.HandlerFunc())
 	billingGroup.GET("/subscription/status", billingHandler.GetSubscriptionStatus)

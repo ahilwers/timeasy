@@ -36,6 +36,9 @@ type Configuration struct {
 	RateLimitRequestsPerMinute  int      // Sustained requests per minute allowed per client IP
 	RateLimitBurst              int      // Short-term spike above the sustained rate (token bucket size)
 	RateLimitTrustedProxies     []string // CIDRs of reverse proxies trusted to set X-Forwarded-For
+	PublicLandingEnabled        bool     // Whether the web client shows a public landing page (hosted service)
+	PublicProductName           string   // Product name shown on the public landing page
+	PublicLegalBaseURL          string   // Base URL for terms/privacy/refund links on the public landing page
 }
 
 func GetConfiguration() (Configuration, error) {
@@ -66,6 +69,9 @@ func GetConfiguration() (Configuration, error) {
 		rateLimitPerMinute      = fs.String("rate-limit-requests-per-minute", "300", "Sustained requests per minute allowed per client IP")
 		rateLimitBurst          = fs.String("rate-limit-burst", "100", "Short-term spike above the sustained rate (token bucket size)")
 		rateLimitTrustedProxies = fs.String("rate-limit-trusted-proxies", "0.0.0.0/0,::/0", "Comma-separated CIDRs of reverse proxies trusted to set X-Forwarded-For")
+		publicLanding           = fs.String("public-landing", "false", "Show a public landing page on the web client (hosted service, default off)")
+		publicProductName       = fs.String("public-product-name", "", "Product name shown on the public landing page")
+		publicLegalBaseURL      = fs.String("public-legal-base-url", "", "Base URL for terms, privacy and refund links on the public landing page")
 
 		_ = fs.String("config", "", "config file (optional)")
 	)
@@ -164,6 +170,14 @@ func GetConfiguration() (Configuration, error) {
 		}
 	}
 	configuration.RateLimitTrustedProxies = parseCIDRList(*rateLimitTrustedProxies)
+
+	publicLandingValue, err := strconv.ParseBool(*publicLanding)
+	if err != nil {
+		return configuration, fmt.Errorf("invalid public landing flag: %w", err)
+	}
+	configuration.PublicLandingEnabled = publicLandingValue
+	configuration.PublicProductName = strings.TrimSpace(*publicProductName)
+	configuration.PublicLegalBaseURL = strings.TrimRight(strings.TrimSpace(*publicLegalBaseURL), "/")
 
 	return configuration, nil
 }
